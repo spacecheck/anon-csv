@@ -40,7 +40,7 @@ def main():
     # modify text column, remove all text before first occurrence of Patient
     data['text'] = data['text'].str.replace(r'^.*?Überweisung\ des\ o\.g\.\ Patienten\.\ ', '', regex=True)
     data['text'] = data['text'].str.replace(r'^.*?Überweisung\ der\ o\.g\.\ Patientin\.\ ', '', regex=True)
-    #data['text'] = data['text'].str.replace(r'^.*?Ihre\ Untersuchung\ in\ unserem\ Haus\.\ ', '', regex=True)
+    data['text'] = data['text'].str.replace(r'^.*?Ihre\ Untersuchung\ in\ unserem\ Haus\.\ ', '', regex=True)
     
 
     #data['text'] = data.apply(replace_names, axis=1)
@@ -56,3 +56,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
