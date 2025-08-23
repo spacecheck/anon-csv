@@ -23,6 +23,15 @@ def name_in_text(row):
             return True
     return False
 
+import re
+
+def replace_dates(text):
+    # Replace all DD.MM.YYYY dates with 01.01.YYYY, preserving the year
+    def repl(match):
+        year = match.group(3)
+        return f"01.01.{year}"
+    return re.sub(r'(\d{2})\.(\d{2})\.(\d{4})', repl, text)
+
 def main():
     parser = argparse.ArgumentParser(description="Anonymize CSV file")
     parser.add_argument('--input', type=str, default="Export_Volltextsuche.csv", help="Input CSV file")
@@ -43,10 +52,14 @@ def main():
     data['text'] = data['text'].str.replace(r'^.*?Ihre\ Untersuchung\ in\ unserem\ Haus\.\ ', '', regex=True)
     
 
-    #data['text'] = data.apply(replace_names, axis=1)
+
+    # Replace dates in text column
+    data['text'] = data['text'].apply(replace_dates)
+
+    data['text'] = data.apply(replace_names, axis=1)
 
     # Add new column indicating if any sub-name is still present in text
-    data['name_in_text'] = data.apply(name_in_text, axis=1)
+    #data['name_in_text'] = data.apply(name_in_text, axis=1)
 
     # drop unnecessary columns
     data = data.drop(columns=['Datum','Patientenname','Quelle','pa_id','an_id'])
@@ -56,4 +69,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
