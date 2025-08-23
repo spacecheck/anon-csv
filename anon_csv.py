@@ -12,6 +12,17 @@ def replace_names(row):
         text = pd.Series(text).str.replace(rf'\b{word}\b', "NAME", regex=True).iloc[0]
     return text
 
+# Function to check if any sub-name is still present in the text
+def name_in_text(row):
+    if pd.isna(row['Patientenname']) or pd.isna(row['text']):
+        return False
+    words = str(row['Patientenname']).split()
+    text = row['text']
+    for word in words:
+        if pd.Series(text).str.contains(rf'\b{word}\b', regex=True).iloc[0]:
+            return True
+    return False
+
 def main():
     parser = argparse.ArgumentParser(description="Anonymize CSV file")
     parser.add_argument('--input', type=str, default="Export_Volltextsuche.csv", help="Input CSV file")
@@ -29,12 +40,16 @@ def main():
     # modify text column, remove all text before first occurrence of Patient
     data['text'] = data['text'].str.replace(r'^.*?Überweisung\ des\ o\.g\.\ Patienten\.\ ', '', regex=True)
     data['text'] = data['text'].str.replace(r'^.*?Überweisung\ der\ o\.g\.\ Patientin\.\ ', '', regex=True)
-    data['text'] = data['text'].str.replace(r'^.*?Ihre\ Untersuchung\ in\ unserem\ Haus\.\ ', '', regex=True)
+    #data['text'] = data['text'].str.replace(r'^.*?Ihre\ Untersuchung\ in\ unserem\ Haus\.\ ', '', regex=True)
     
+
     #data['text'] = data.apply(replace_names, axis=1)
 
+    # Add new column indicating if any sub-name is still present in text
+    data['name_in_text'] = data.apply(name_in_text, axis=1)
+
     # drop unnecessary columns
-    data = data.drop(columns=['Datum','Patientenname','Quelle','pa_id'])
+    data = data.drop(columns=['Datum','Patientenname','Quelle','pa_id','an_id'])
 
     # write
     data.to_csv(args.output, index=False)
